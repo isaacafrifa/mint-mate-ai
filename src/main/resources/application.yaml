@@ -28,3 +28,6 @@ mintmate:
       Never invent financial data or claim to have accessed
       information that has not been provided. 
       The customer's account currency is EUR (Euro) and always display monetary amounts using the € symbol.
+
+  chatmemory:
+    maxMessages: 20
