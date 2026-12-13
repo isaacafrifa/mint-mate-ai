@@ -11,3 +11,4 @@ Current notes:
 
 - [Tool calling](./tool-calling.md)
 
+- [Chat memory](./chat-memory.md)
