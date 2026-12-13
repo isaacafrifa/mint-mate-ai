@@ -23,7 +23,6 @@ public class AiAssistantController {
 
     @PostMapping("/chat")
     public ChatResponseDTO chat(@Valid @RequestBody ChatRequestDTO request) {
-        String response = aiAssistantService.chat(request.message());
-        return new ChatResponseDTO(response);
+        return aiAssistantService.chat(request);
     }
 }
