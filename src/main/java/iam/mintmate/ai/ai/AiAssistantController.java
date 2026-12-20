@@ -1,5 +1,6 @@
 package iam.mintmate.ai.ai;
 
+import iam.mintmate.ai.dto.AssistantOutput;
 import iam.mintmate.ai.dto.ChatRequestDTO;
 import iam.mintmate.ai.dto.ChatResponseDTO;
 import jakarta.validation.Valid;
@@ -22,7 +23,7 @@ public class AiAssistantController {
     }
 
     @PostMapping("/chat")
-    public ChatResponseDTO chat(@Valid @RequestBody ChatRequestDTO request) {
+    public ChatResponseDTO<AssistantOutput> chat(@Valid @RequestBody ChatRequestDTO request) {
         return aiAssistantService.chat(request);
     }
 }

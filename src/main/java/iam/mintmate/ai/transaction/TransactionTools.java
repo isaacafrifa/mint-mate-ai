@@ -28,16 +28,17 @@ public class TransactionTools {
     @Tool(
             name = "sumAmountByCategoryNameAndTransactionTypeAndTransactionDateBetween",
             description = """
-        Returns the total transaction amount for a given category
-        and transaction type (INCOME or EXPENSE) within an inclusive
-        date range. Use EXPENSE for spending questions and INCOME
-        for earnings or income questions.
-        Convert month and year references into their first and last dates.
-        For example, October 2026 means 2026-10-01 through 2026-10-31.
-        
-        Valid categories:
-        SALARY, GROCERIES, HOUSING, UTILITIES, TRANSPORT, DINING, ENTERTAINMENT, SHOPPING, HEALTHCARE, FITNESS, OTHER.
-        """
+                    Returns the total transaction amount for a given category
+                    and transaction type (INCOME or EXPENSE) within an inclusive
+                    date range.
+                    
+                    Use EXPENSE for spending questions and INCOME
+                    for earnings or income questions.
+                    
+                    Valid categories:
+                    SALARY, GROCERIES, HOUSING, UTILITIES, TRANSPORT,
+                    DINING, ENTERTAINMENT, SHOPPING, HEALTHCARE, FITNESS, OTHER.
+                    """
     )
     public BigDecimal sumAmountByCategoryNameAndTransactionTypeAndTransactionDateBetween(
             @ToolParam(description = "Category name, for example GROCERIES or TRANSPORT.") String categoryName,
