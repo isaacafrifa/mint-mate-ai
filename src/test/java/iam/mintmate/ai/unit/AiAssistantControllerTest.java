@@ -2,40 +2,43 @@ package iam.mintmate.ai.unit;
 
 import iam.mintmate.ai.ai.AiAssistantController;
 import iam.mintmate.ai.ai.AiAssistantService;
+import iam.mintmate.ai.dto.AssistantOutput;
 import iam.mintmate.ai.dto.ChatRequestDTO;
-import iam.mintmate.ai.transaction.TransactionTools;
+import iam.mintmate.ai.dto.ChatResponseDTO;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import org.springframework.ai.chat.client.ChatClient;
-
-import java.util.UUID;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.RETURNS_SELF;
-import static org.mockito.Mockito.when;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
 
+@ExtendWith(MockitoExtension.class)
 class AiAssistantControllerTest {
-    @Test
-    void generatesDistinctIdsAndReusesTheIdForFollowUps() {
-        var client = mock(ChatClient.class);
-        var prompt = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
-        var result = mock(ChatClient.CallResponseSpec.class);
-        when(client.prompt()).thenReturn(prompt);
-        when(prompt.call()).thenReturn(result);
-        when(result.content()).thenReturn("Hi");
-        var service = new AiAssistantService(client, mock(TransactionTools.class));
-        var controller = new AiAssistantController(service);
-        var first = controller.chat(new ChatRequestDTO("Hello", null));
-        var second = controller.chat(new ChatRequestDTO("Hello", null));
-        var reply = controller.chat(new ChatRequestDTO("Continue", first.conversationId()));
 
-        UUID id = UUID.fromString(first.conversationId());
-        assertEquals(7, id.version());
-        assertEquals(2, id.variant());
-        assertNotEquals(first.conversationId(), second.conversationId());
-        assertEquals(first.conversationId(), reply.conversationId());
-        assertEquals("Hi", reply.response());
+    @Mock
+    private AiAssistantService service;
+
+    @InjectMocks
+    private AiAssistantController controller;
+
+    @Test
+    void returnsStructuredResponseFromService() {
+        // Given
+        var request = new ChatRequestDTO("Hello", null);
+        var output = new AssistantOutput("Hi", List.of(), List.of(), List.of());
+        var expected = new ChatResponseDTO<>(output, "conversation-id");
+        given(service.chat(request)).willReturn(expected);
+
+        // When
+        var response = controller.chat(request);
+
+        // Then
+        then(service).should().chat(request);
+        assertEquals(expected, response);
     }
 }

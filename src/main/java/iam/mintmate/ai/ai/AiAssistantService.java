@@ -1,5 +1,6 @@
 package iam.mintmate.ai.ai;
 
+import iam.mintmate.ai.dto.AssistantOutput;
 import iam.mintmate.ai.dto.ChatRequestDTO;
 import iam.mintmate.ai.dto.ChatResponseDTO;
 import iam.mintmate.ai.transaction.TransactionTools;
@@ -9,6 +10,8 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -22,24 +25,31 @@ public class AiAssistantService {
 
     private final ChatClient chatClient;
     private final TransactionTools transactionTools;
+    private final Clock clock;
 
     /** Starts or continues a conversation and returns its ID with the reply. */
-    public ChatResponseDTO chat(ChatRequestDTO request) {
+    public ChatResponseDTO<AssistantOutput> chat(ChatRequestDTO request) {
         String conversationId = request.conversationId() == null ? generateNewConversationId() : request.conversationId();
         long startTime = System.currentTimeMillis();
         log.info("Processing AI chat request");
 
-        String response = chatClient.prompt()
+        AssistantOutput response = chatClient.prompt()
+                .system(system -> system.text("""
+                Today's date is {currentDate}.
+                When a user mentions a month without specifying
+                a year, assume the current calendar year.
+                """)
+                        .param("currentDate", LocalDate.now(clock)))
                 .advisors(advisor -> advisor.param(
                         ChatMemory.CONVERSATION_ID, conversationId)) // tells Spring AI which conversation's history to use
                 .user(request.message())
                 .tools(transactionTools)
                 .call()
-                .content();
+                .entity(AssistantOutput.class);
 
         long durationMs = System.currentTimeMillis() - startTime;
         log.info("Completed AI chat request in {} ms", durationMs);
-        return new ChatResponseDTO(response, conversationId);
+        return new ChatResponseDTO<>(response, conversationId);
     }
 
     /** UUIDv7 stores Unix milliseconds in the high 48 bits (RFC 9562). */
