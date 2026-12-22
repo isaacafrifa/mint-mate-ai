@@ -10,6 +10,7 @@ import java.util.List;
 
 import iam.mintmate.ai.common.DateRange;
 import iam.mintmate.ai.common.DateRangeResolver;
+import iam.mintmate.ai.common.FinancialDataContext;
 import iam.mintmate.ai.dto.TransactionSummaryDTO;
 import iam.mintmate.ai.transaction.TransactionService;
 import iam.mintmate.ai.transaction.TransactionTools;
@@ -31,6 +32,9 @@ class TransactionToolsTest {
     @Mock
     private DateRangeResolver dateRangeResolver;
 
+    @Mock
+    private FinancialDataContext financialDataContext;
+
     @InjectMocks
     private TransactionTools transactionTools;
 
@@ -51,6 +55,7 @@ class TransactionToolsTest {
         );
 
         assertEquals(new BigDecimal("60.75"), result);
+        verify(financialDataContext).add("CATEGORY_AMOUNT", result);
         verify(transactionService).sumAmountByCategoryNameAndTransactionTypeAndTransactionDateBetween(
                 "GROCERIES",
                 TransactionType.EXPENSE,
@@ -80,6 +85,7 @@ class TransactionToolsTest {
         );
 
         assertEquals(1, result.size());
+        verify(financialDataContext).add("LARGEST_TRANSACTIONS", result);
         verify(dateRangeResolver).resolve("LAST_MONTH", null, null);
         verify(transactionService).findLargestTransactionsInDateRange(
                 LocalDate.of(2026, 10, 1),

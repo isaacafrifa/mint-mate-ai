@@ -31,7 +31,7 @@ class AiAssistantControllerTest {
         // Given
         var request = new ChatRequestDTO("Hello", null);
         var output = new AssistantOutput("Hi", List.of(), List.of(), List.of());
-        var expected = new ChatResponseDTO<>(output, "conversation-id");
+        var expected = new ChatResponseDTO<>(output, "conversation-id", List.of());
         given(service.chat(request)).willReturn(expected);
 
         // When

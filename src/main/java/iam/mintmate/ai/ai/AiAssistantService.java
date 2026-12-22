@@ -1,5 +1,6 @@
 package iam.mintmate.ai.ai;
 
+import iam.mintmate.ai.common.FinancialDataContext;
 import iam.mintmate.ai.dto.AssistantOutput;
 import iam.mintmate.ai.dto.ChatRequestDTO;
 import iam.mintmate.ai.dto.ChatResponseDTO;
@@ -26,6 +27,7 @@ public class AiAssistantService {
     private final ChatClient chatClient;
     private final TransactionTools transactionTools;
     private final Clock clock;
+    private final FinancialDataContext financialDataContext;
 
     /** Starts or continues a conversation and returns its ID with the reply. */
     public ChatResponseDTO<AssistantOutput> chat(ChatRequestDTO request) {
@@ -49,7 +51,10 @@ public class AiAssistantService {
 
         long durationMs = System.currentTimeMillis() - startTime;
         log.info("Completed AI chat request in {} ms", durationMs);
-        return new ChatResponseDTO<>(response, conversationId);
+        return new ChatResponseDTO<>(
+                response,
+                conversationId,
+                financialDataContext.getAll());
     }
 
     /** UUIDv7 stores Unix milliseconds in the high 48 bits (RFC 9562). */
