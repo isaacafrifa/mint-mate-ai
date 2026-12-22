@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import iam.mintmate.ai.common.DateRange;
 import iam.mintmate.ai.common.DateRangeResolver;
+import iam.mintmate.ai.common.FinancialDataContext;
 import iam.mintmate.ai.dto.TransactionSummaryDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,7 @@ public class TransactionTools {
 
     private final TransactionService transactionService;
     private final DateRangeResolver dateRangeResolver;
+    private final FinancialDataContext financialDataContext;
 
 
     @Tool(
@@ -54,12 +56,15 @@ public class TransactionTools {
                 endDate
         );
 
-        return transactionService.sumAmountByCategoryNameAndTransactionTypeAndTransactionDateBetween(
+        final var amount = transactionService.sumAmountByCategoryNameAndTransactionTypeAndTransactionDateBetween(
                 categoryName.toUpperCase(Locale.ROOT),
                 transactionType,
                 startDate,
                 endDate
         );
+        // Capture the 'amount' result and add to the context which simply keeps a copy of the reference for Java to use later.
+        financialDataContext.add("CATEGORY_AMOUNT", amount);
+        return amount;
     }
 
     @Tool(
@@ -100,10 +105,15 @@ public class TransactionTools {
                 effectiveLimit
         );
 
-        return transactionService.findLargestTransactionsInDateRange(
+        final var transactions = transactionService.findLargestTransactionsInDateRange(
                 dateRange.startDate(),
                 dateRange.endDate(),
                 effectiveLimit
         );
+        // Capture the 'transactions' result and add to the context which simply keeps a copy of the reference for Java to use later.
+        financialDataContext.add("LARGEST_TRANSACTIONS", transactions);
+
+        log.info("Largest transactions found: {}", transactions.size());
+        return transactions;
     }
 }

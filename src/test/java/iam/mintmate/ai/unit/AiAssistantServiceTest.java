@@ -1,6 +1,8 @@
 package iam.mintmate.ai.unit;
 
 import iam.mintmate.ai.ai.AiAssistantService;
+import iam.mintmate.ai.common.FinancialData;
+import iam.mintmate.ai.common.FinancialDataContext;
 import iam.mintmate.ai.dto.AssistantOutput;
 import iam.mintmate.ai.dto.ChatRequestDTO;
 import iam.mintmate.ai.transaction.TransactionTools;
@@ -12,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -38,6 +41,9 @@ class AiAssistantServiceTest {
     @Mock
     private Clock clock;
 
+    @Mock
+    private FinancialDataContext financialDataContext;
+
     @InjectMocks
     private AiAssistantService service;
 
@@ -45,6 +51,8 @@ class AiAssistantServiceTest {
     void generatesDistinctIdsAndReusesTheIdForFollowUps() {
         // Given
         var output = new AssistantOutput("Hi", List.of(), List.of(), List.of("How much did I spend?"));
+        var data = List.of(new FinancialData("CATEGORY_AMOUNT", new BigDecimal("60.75")));
+        given(financialDataContext.getAll()).willReturn(data);
         given(client.prompt()).willReturn(prompt);
         given(prompt.call()).willReturn(result);
         given(result.entity(AssistantOutput.class)).willReturn(output);
@@ -61,5 +69,6 @@ class AiAssistantServiceTest {
         assertNotEquals(first.conversationId(), second.conversationId());
         assertEquals(first.conversationId(), reply.conversationId());
         assertEquals(output, reply.response());
+        assertEquals(data, reply.data());
     }
 }
